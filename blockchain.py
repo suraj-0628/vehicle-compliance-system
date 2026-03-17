@@ -1,58 +1,26 @@
-from config import VIOLATION_THRESHOLD
-from database import (
-    record_violation,
-    get_violation_count,
-    update_license_status
-)
+
+from database import add_violation, get_vehicle, update_license
 
 
 class BlockchainSystem:
-    """
-    Simulated blockchain enforcement system.
-    In a real system this would interact with a blockchain network.
-    """
 
     def __init__(self):
-        pass
+        self.violation_threshold = 3
 
+    def process_violations(self, plate, violations):
 
-    def log_violation(self, plate_number, violation_type):
-        """
-        Record violation to database (simulating blockchain logging)
-        """
+        for v in violations:
+            print(f"[BLOCKCHAIN] Logging violation: {plate} -> {v}")
+            add_violation(plate, v)
 
-        print(f"[BLOCKCHAIN] Logging violation: {plate_number} -> {violation_type}")
+        vehicle = get_vehicle(plate)
 
-        record_violation(plate_number, violation_type)
+        if vehicle:
+            violation_count = vehicle[1]
 
-
-    def check_license_status(self, plate_number):
-        """
-        Check if violation threshold is exceeded
-        """
-
-        count = get_violation_count(plate_number)
-
-        if count >= VIOLATION_THRESHOLD:
-
-            print(f"[BLOCKCHAIN] License revoked for {plate_number}")
-
-            update_license_status(plate_number, "REVOKED")
-
-            return "REVOKED"
+            if violation_count >= self.violation_threshold:
+                update_license(plate, "REVOKED")
+                print(f"[BLOCKCHAIN] License revoked for {plate}")
+                return "REVOKED"
 
         return "ACTIVE"
-
-
-    def process_violations(self, plate_number, violations):
-        """
-        Process all violations for a vehicle
-        """
-
-        for violation in violations:
-
-            self.log_violation(plate_number, violation)
-
-        status = self.check_license_status(plate_number)
-
-        return status
